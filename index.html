@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1d4ed8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>CekPoint - Patroli Tol Makassar</title>
     
     <!-- Tailwind CSS & FontAwesome -->
@@ -75,6 +78,14 @@
 </head>
 <body class="text-gray-800 antialiased min-h-screen flex flex-col">
 
+    <!-- BANNER PERINGATAN JIKA DIBUKA DARI BROWSER DALAM WHATSAPP/SOSMED -->
+    <div id="inAppBrowserWarning" class="hidden bg-amber-500 text-white px-4 py-2.5 text-xs font-medium flex items-center justify-between gap-2 z-50 shadow-md">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-sm shrink-0"></i>
+            <span>Anda membuka lewat browser internal aplikasi. Ketuk <strong>⋮</strong> lalu pilih <strong>Buka di Chrome</strong> agar izin kamera & GPS tersimpan otomatis.</span>
+        </div>
+    </div>
+
     <!-- HEADER APLIKASI -->
     <header id="mainAppHeader" class="bg-gradient-to-r from-blue-700 to-blue-600 text-white shadow-lg sticky top-0 z-40">
         <div class="container mx-auto px-5 py-4 flex items-center justify-between">
@@ -136,6 +147,9 @@
                     <button id="saveIdentityBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm px-5 py-4 text-center transition shadow-md shadow-blue-600/20 mt-4 active:scale-[0.98]">
                         Masuk & Siapkan Perangkat <i class="fa-solid fa-arrow-right ml-2"></i>
                     </button>
+                    <p class="text-[11px] text-gray-400 text-center leading-relaxed">
+                        Ketuk <strong>Izinkan</strong> saat browser meminta akses Kamera & Lokasi agar patroli berjalan otomatis.
+                    </p>
                 </div>
             </div>
         </section>
@@ -145,8 +159,15 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-6 relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -z-0 opacity-50"></div>
                 <div class="relative z-10">
-                    <p class="text-sm text-gray-500">Selamat bertugas,</p>
-                    <h2 id="dashOfficerName" class="text-xl font-bold text-gray-800 mb-4">Petugas</h2>
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-sm text-gray-500">Selamat bertugas,</p>
+                            <h2 id="dashOfficerName" class="text-xl font-bold text-gray-800 mb-4">Petugas</h2>
+                        </div>
+                        <span class="text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full flex items-center gap-1 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Mode Hemat RAM
+                        </span>
+                    </div>
                     
                     <div class="grid grid-cols-2 gap-3">
                         <div class="bg-gray-50 p-3 rounded-xl border border-gray-100">
@@ -213,7 +234,7 @@
                     <div class="relative w-full aspect-video bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden group">
                         <img id="photoPreview" class="hidden w-full h-full object-cover" alt="Preview Bukti Patroli" />
                         
-                        <!-- Tombol Buka Kamera In-App (Mencegah Android Low-Memory Killer) -->
+                        <!-- Tombol Buka Kamera In-App -->
                         <button type="button" id="openMainCameraBtn" class="absolute inset-0 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-200/50 transition z-10 bg-transparent border-none">
                             <div class="bg-white p-3 rounded-full shadow-sm mb-2 group-hover:scale-110 transition">
                                 <i class="fa-solid fa-camera text-2xl text-blue-500"></i>
@@ -226,7 +247,7 @@
                             <i class="fa-solid fa-camera-rotate"></i> Foto Ulang
                         </button>
 
-                        <!-- Input Galeri Cadangan (Tanpa capture="environment" agar RAM aman) -->
+                        <!-- Input Galeri Cadangan -->
                         <input type="file" accept="image/*" id="cameraFallbackInput" class="hidden">
                     </div>
                 </div>
@@ -308,7 +329,7 @@
         </div>
     </section>
 
-    <!-- IN-APP CAMERA MODAL (SOLUSI ANTI LOW-MEMORY KILL ANDROID CHROME) -->
+    <!-- IN-APP CAMERA MODAL (HEMAT RAM UNTUK HP LOW-END & ANTI CRASH ANDROID CHROME) -->
     <div id="inAppCameraModal" class="hidden fixed inset-0 bg-black z-[150] flex flex-col justify-between">
         <div class="p-4 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent z-10">
             <button type="button" id="closeInAppCameraBtn" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-full text-sm flex items-center gap-2 backdrop-blur-md">
@@ -338,7 +359,7 @@
         </div>
     </div>
 
-    <!-- CUSTOM CONFIRMATION MODAL (PENGGANTI DIALOG BROWSER) -->
+    <!-- CUSTOM CONFIRMATION MODAL -->
     <div id="customConfirmModal" class="hidden fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-[180] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-xs w-full p-5 animate-[fadeIn_0.2s_ease-out]">
             <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
@@ -361,6 +382,10 @@
         // URL Google Apps Script Web App
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxBI3ObswtxtzHhbWsqRuDTwlieYrDjn_FHA7mh8i2hO3BUPFWnFcATGd08Zwln6r1s/exec";
 
+        // Pengaturan Kompresi Ultra-Ringan (Aman untuk HP RAM 2GB - 3GB)
+        const IMAGE_MAX_DIMENSION = 768;
+        const IMAGE_JPEG_QUALITY = 0.65;
+
         // Referensi Elemen DOM
         const mainAppHeader = document.getElementById('mainAppHeader');
         const logoutBtn = document.getElementById('logoutBtn');
@@ -369,6 +394,7 @@
         const loadingTitle = document.getElementById('loadingTitle');
         const loadingText = document.getElementById('loadingText');
 
+        const saveIdentityBtn = document.getElementById('saveIdentityBtn');
         const officerNameInput = document.getElementById('officerName');
         const officerShiftInput = document.getElementById('officerShift');
         const dashOfficerName = document.getElementById('dashOfficerName');
@@ -405,7 +431,7 @@
         // State Aplikasi
         let html5QrCode = null;
         let activeMediaStream = null;
-        let currentCameraTarget = 'main'; // 'main' atau 'optional'
+        let currentCameraTarget = 'main';
         let isSubmitting = false;
 
         let currentOfficerName = localStorage.getItem('ptl_name') || '';
@@ -415,6 +441,15 @@
         let compressedImageBase64 = null;
         let optionalPhotosBase64 = [];
 
+        // Deteksi jika aplikasi dibuka dari browser internal WhatsApp / Sosmed
+        (function checkInAppBrowser() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            if (/FBAN|FBAV|Instagram|WhatsApp|Line|wv/i.test(ua)) {
+                const warnEl = document.getElementById('inAppBrowserWarning');
+                if (warnEl) warnEl.classList.remove('hidden');
+            }
+        })();
+
         // Jam Digital Real-Time
         setInterval(() => {
             const now = new Date();
@@ -423,7 +458,7 @@
             }
         }, 1000);
 
-        // Audio Beep saat QR Code berhasil terbaca (Lazy-init agar aman di browser mobile)
+        // Audio Beep saat QR Code berhasil terbaca
         let audioCtx = null;
         function playBeep() {
             try {
@@ -446,7 +481,7 @@
             } catch (e) {}
         }
 
-        // Sanitasi teks sebelum dirender ke HTML untuk mencegah XSS
+        // Sanitasi teks sebelum dirender ke HTML
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, "&amp;")
@@ -506,19 +541,54 @@
             }
         }
 
-        // Simpan Identitas & Shift Petugas
-        document.getElementById('saveIdentityBtn').addEventListener('click', () => {
+        // Fungsi Pancing Izin Kamera & GPS Sekali di Awal Shift (Agar Tersimpan Permanen di Browser)
+        async function preWarmDevicePermissions() {
+            // 1. Pancing izin Lokasi (GPS)
+            if (navigator.geolocation) {
+                await new Promise(resolve => {
+                    navigator.geolocation.getCurrentPosition(
+                        () => resolve(),
+                        () => resolve(),
+                        { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+                    );
+                });
+            }
+            // 2. Pancing izin Kamera lalu langsung matikan stream agar hemat baterai & RAM
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    const tempStream = await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } }
+                    });
+                    tempStream.getTracks().forEach(track => {
+                        try { track.stop(); } catch (e) {}
+                    });
+                } catch (e) {}
+            }
+        }
+
+        // Simpan Identitas & Siapkan Izin Perangkat
+        saveIdentityBtn.addEventListener('click', async () => {
             const name = officerNameInput.value.trim();
             const shift = officerShiftInput.value;
             if (name.length < 3) return showToast("Masukkan nama lengkap yang valid", "error");
             if (!shift) return showToast("Silakan pilih shift kerja", "error");
             
+            const originalBtnHtml = saveIdentityBtn.innerHTML;
+            saveIdentityBtn.disabled = true;
+            saveIdentityBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyiapkan Izin Kamera & GPS...`;
+
+            await preWarmDevicePermissions();
+
+            saveIdentityBtn.disabled = false;
+            saveIdentityBtn.innerHTML = originalBtnHtml;
+
             currentOfficerName = name;
             currentShift = shift;
             localStorage.setItem('ptl_name', name);
             localStorage.setItem('ptl_shift', shift);
             switchView('view-dashboard');
-            showToast("Selamat bertugas, " + name, "success");
+            showToast("Perangkat siap! Selamat bertugas, " + name, "success");
         });
 
         // Tombol Akhiri Shift / Logout
@@ -675,7 +745,7 @@
         }
 
         // =========================================================================
-        // IN-APP CAMERA (ANTI LOW-MEMORY KILL DI HP ANDROID)
+        // IN-APP CAMERA ULTRA-HEMAT RAM (AMAN UNTUK HP RAM 2GB - 3GB)
         // =========================================================================
         openMainCameraBtn.addEventListener('click', () => openInAppCamera('main'));
         retakeMainPhotoBtn.addEventListener('click', () => openInAppCamera('main'));
@@ -693,13 +763,13 @@
 
             try {
                 await stopInAppCameraStreamOnly();
-                // Batasi resolusi ideal 1280x720 agar penggunaan RAM tetap sangat ringan (< 15 MB)
+                // Resolusi video ringan (960x540 - 1280x720) agar memori GPU/RAM HP kecil tidak penuh
                 const constraints = {
                     audio: false,
                     video: {
                         facingMode: { ideal: "environment" },
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
+                        width: { ideal: 960, max: 1280 },
+                        height: { ideal: 540, max: 720 }
                     }
                 };
                 activeMediaStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -739,7 +809,7 @@
             if (!activeMediaStream || !inAppVideo.videoWidth) return;
 
             try {
-                const base64 = captureVideoFrameCompressed(inAppVideo, 800, 800, 0.72);
+                const base64 = captureVideoFrameCompressed(inAppVideo, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY);
                 await stopInAppCamera();
 
                 if (currentCameraTarget === 'main') {
@@ -779,7 +849,7 @@
             ctx.drawImage(videoEl, 0, 0, width, height);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
 
-            // Segera bebaskan memori bitmap canvas
+            // Langsung bebaskan memori canvas
             ctx.clearRect(0, 0, width, height);
             canvas.width = 0;
             canvas.height = 0;
@@ -825,13 +895,14 @@
             pendingCheckpointId = null;
             compressedImageBase64 = null;
             optionalPhotosBase64 = [];
+            photoPreview.src = '';
             switchView('view-dashboard');
         });
 
         cameraFallbackInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
-            compressImageMemorySafe(file, 800, 800, 0.72)
+            compressImageMemorySafe(file, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY)
                 .then(base64 => {
                     applyMainPhoto(base64);
                     e.target.value = '';
@@ -871,7 +942,7 @@
         optionalFallbackInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
-            compressImageMemorySafe(file, 800, 800, 0.72)
+            compressImageMemorySafe(file, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY)
                 .then(base64 => {
                     if (optionalPhotosBase64.length < 3) {
                         optionalPhotosBase64.push(base64);
@@ -882,7 +953,6 @@
                 .catch(() => showToast("Gagal memproses gambar kejadian", "error"));
         });
 
-        // Kompresi gambar menggunakan ObjectURL (jauh lebih hemat RAM dibanding FileReader)
         function compressImageMemorySafe(file, maxWidth, maxHeight, quality) {
             return new Promise((resolve, reject) => {
                 const objectUrl = URL.createObjectURL(file);
@@ -912,7 +982,6 @@
                         ctx.drawImage(img, 0, 0, width, height);
                         const dataUrl = canvas.toDataURL('image/jpeg', quality);
 
-                        // Bersihkan memori ObjectURL & Canvas seketika
                         URL.revokeObjectURL(objectUrl);
                         ctx.clearRect(0, 0, width, height);
                         canvas.width = 0;
@@ -965,7 +1034,6 @@
                     fotoTambahan: optionalPhotosBase64
                 };
 
-                // Timeout 35 detik agar tidak macet jika masuk area blank spot tol
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 35000);
 
@@ -984,7 +1052,7 @@
                 addLogToHistory(pendingCheckpointId, "Berhasil");
                 showToast("Check point terkirim!", "success");
 
-                // Reset memori & langsung kembali ke Dashboard tanpa page reload
+                // Bebaskan seluruh memori foto setelah berhasil terkirim
                 pendingCheckpointId = null;
                 compressedImageBase64 = null;
                 optionalPhotosBase64 = [];
@@ -1017,7 +1085,6 @@
             }
         });
 
-        // GPS 2-Tahap: High Accuracy dulu, jika terhalang beton/jembatan otomatis fallback ke Network GPS
         function getCurrentLocationSmart() {
             return new Promise((resolve, reject) => {
                 if (!navigator.geolocation) {
@@ -1032,7 +1099,6 @@
                             reject(new Error("Izin GPS ditolak. Aktifkan lokasi pada pengaturan browser."));
                             return;
                         }
-                        // Fallback ke akurasi standar jika sinyal satelit terhalang jembatan/overpass
                         navigator.geolocation.getCurrentPosition(
                             resolve,
                             () => reject(new Error("Sinyal GPS tidak ditemukan. Pastikan Lokasi HP aktif.")),
@@ -1057,7 +1123,6 @@
             }, 3500);
         }
 
-        // Matikan kamera otomatis jika tab browser ditutup atau disembunyikan
         window.addEventListener('pagehide', () => {
             stopInAppCameraStreamOnly();
             stopScanning();
