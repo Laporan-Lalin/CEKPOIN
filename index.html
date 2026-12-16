@@ -11,7 +11,7 @@
     <!-- Tailwind CSS & FontAwesome -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Library Pemindai QR Code (Versi Terkunci + Fallback CDN Cadangan) -->
+    <!-- Library Pemindai QR Code (Versi Terkunci + CDN Cadangan) -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
     <script>
         if (typeof Html5Qrcode === 'undefined') {
@@ -188,7 +188,7 @@
                 </div>
             </div>
 
-            <!-- BANNER ANTREAN OFFLINE (MUNCUL OTOMATIS JIKA ADA LAPORAN TERTUNDA SAAT SINYAL HILANG) -->
+            <!-- BANNER ANTREAN OFFLINE -->
             <div id="offlineQueueBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 mb-5 flex items-center justify-between gap-3 shadow-sm">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
@@ -231,84 +231,85 @@
             </div>
         </section>
         
-        <!-- VIEW 3: FORM FOTO BUKTI & LAPORAN -->
+        <!-- VIEW 3: KONFIRMASI CEK POINT & DOKUMENTASI OPSIONAL -->
         <section id="view-photo" class="view-section flex-1 flex-col pb-6">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <!-- HEADER LOKASI DITEMUKAN -->
                 <div class="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100">
-                    <div class="bg-green-100 p-2 rounded-full text-green-600">
-                        <i class="fa-solid fa-check text-xl"></i>
+                    <div class="bg-green-100 p-2.5 rounded-full text-green-600 shrink-0">
+                        <i class="fa-solid fa-location-dot text-xl"></i>
                     </div>
-                    <div>
-                        <h2 class="text-sm font-bold text-gray-800">Lokasi Ditemukan!</h2>
-                        <p id="scannedLocationDisplay" class="text-xs text-blue-600 font-medium break-all"></p>
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-green-600 bg-green-50 px-2 py-0.5 rounded">Titik Terdeteksi</span>
+                        <p id="scannedLocationDisplay" class="text-base font-bold text-gray-800 break-all mt-0.5"></p>
                     </div>
                 </div>
 
-                <!-- FOTO BUKTI UTAMA (ANTI-MEMORY-CRASH IN-APP CAMERA) -->
+                <!-- INFO MODE RINGAN TANPA FOTO -->
+                <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-3 mb-4 flex items-start gap-2.5">
+                    <i class="fa-solid fa-bolt text-blue-600 text-sm mt-0.5 shrink-0"></i>
+                    <p class="text-[11px] text-blue-900 leading-relaxed">
+                        <strong>Foto tidak wajib.</strong> Jika kondisi aman, langsung ketuk tombol hijau <strong>Kirim Cek Point</strong> di bawah. Lampirkan foto hanya jika ada kejadian khusus.
+                    </p>
+                </div>
+
+                <!-- PILIHAN CEPAT & FORM KETERANGAN -->
                 <div class="mb-4">
-                    <div class="flex justify-between items-center mb-2">
-                        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider">Ambil Foto Bukti Sekitar</label>
-                        <label for="cameraFallbackInput" class="text-[11px] text-blue-600 hover:underline cursor-pointer font-medium">
-                            <i class="fa-regular fa-images mr-1"></i>Galeri
-                        </label>
-                    </div>
+                    <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">Keterangan Kondisi</label>
                     
-                    <div class="relative w-full aspect-video bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden group">
-                        <img id="photoPreview" class="hidden w-full h-full object-cover" alt="Preview Bukti Patroli" />
-                        
-                        <!-- Tombol Buka Kamera In-App -->
-                        <button type="button" id="openMainCameraBtn" class="absolute inset-0 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-200/50 transition z-10 bg-transparent border-none">
-                            <div class="bg-white p-3 rounded-full shadow-sm mb-2 group-hover:scale-110 transition">
-                                <i class="fa-solid fa-camera text-2xl text-blue-500"></i>
-                            </div>
-                            <span class="text-xs text-gray-700 font-medium bg-white/95 px-3 py-1.5 rounded-full shadow-sm">Ketuk Ambil Foto Bukti</span>
+                    <!-- Tombol Pilihan Cepat 1-Ketuk -->
+                    <div class="flex flex-wrap gap-1.5 mb-2.5" id="quickConditionChips">
+                        <button type="button" data-note="Aman & Terkendali" class="quick-chip text-[11px] font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition active:scale-95">
+                            ✅ Aman
                         </button>
-
-                        <!-- Tombol Foto Ulang -->
-                        <button type="button" id="retakeMainPhotoBtn" class="hidden absolute bottom-2 right-2 bg-black/70 hover:bg-black text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm z-20 flex items-center gap-1.5 transition">
-                            <i class="fa-solid fa-camera-rotate"></i> Foto Ulang
+                        <button type="button" data-note="Kerusakan Aset Tol" class="quick-chip text-[11px] font-medium bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1.5 rounded-lg transition active:scale-95">
+                            ⚠️ Kerusakan Aset
                         </button>
-
-                        <!-- Input Galeri Cadangan -->
-                        <input type="file" accept="image/*" id="cameraFallbackInput" class="hidden">
+                        <button type="button" data-note="Lampu PJU Padam" class="quick-chip text-[11px] font-medium bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1.5 rounded-lg transition active:scale-95">
+                            💡 PJU Padam
+                        </button>
+                        <button type="button" data-note="Hambatan / Gangguan Jalur" class="quick-chip text-[11px] font-medium bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-2.5 py-1.5 rounded-lg transition active:scale-95">
+                            🚧 Gangguan Jalur
+                        </button>
                     </div>
+
+                    <textarea id="reportNote" rows="2" placeholder="Opsional: Ketik catatan tambahan (kosongkan jika aman)..." class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block p-3 outline-none transition resize-none"></textarea>
                 </div>
 
-                <!-- FOTO KEJADIAN OPSIONAL (MAX 3) -->
+                <!-- FOTO DOKUMENTASI / KEJADIAN KHUSUS (100% OPSIONAL, KOMPRES OTOMATIS) -->
                 <div class="mb-4 pt-4 border-t border-gray-100">
                     <div class="flex justify-between items-center mb-1">
-                        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider">Foto Kejadian (Opsional)</label>
-                        <div class="flex items-center gap-2">
-                            <label for="optionalFallbackInput" id="optionalGalleryLink" class="text-[11px] text-blue-600 hover:underline cursor-pointer font-medium">
-                                <i class="fa-regular fa-images mr-0.5"></i>Galeri
-                            </label>
-                            <span id="optionalPhotoCount" class="text-[10px] text-gray-500 font-medium bg-gray-100 px-2 py-0.5 rounded-full">0/3</span>
-                        </div>
+                        <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            Dokumentasi Kejadian <span class="text-gray-400 font-normal normal-case">(Opsional)</span>
+                        </label>
+                        <span id="incidentPhotoCount" class="text-[10px] text-gray-500 font-semibold bg-gray-100 px-2 py-0.5 rounded-full">0/4 Foto</span>
                     </div>
-                    <p class="text-[10px] text-gray-500 mb-3 leading-tight">Tambahkan detail foto jika terdapat temuan pencurian atau perusakan aset tol.</p>
+                    <p class="text-[10px] text-gray-500 mb-3 leading-tight">
+                        Foto otomatis dikompresi ringan (&plusmn;50 KB) agar tetap lancar di semua tipe HP.
+                    </p>
                     
-                    <div class="flex gap-2 overflow-x-auto custom-scrollbar pb-2 min-h-[5rem]" id="optionalPhotosContainer">
-                        <button type="button" id="addOptionalPhotoBtn" class="shrink-0 w-20 h-20 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-200/50 transition">
-                            <i class="fa-solid fa-camera text-gray-400 mb-1"></i>
-                            <span class="text-[9px] text-gray-500 font-medium">Potret</span>
+                    <!-- Tombol Tambah Foto (Kamera Langsung Hemat RAM / Galeri) -->
+                    <div id="photoActionButtons" class="grid grid-cols-2 gap-2 mb-3">
+                        <button type="button" id="openIncidentCameraBtn" class="bg-gray-50 hover:bg-blue-50 text-gray-700 hover:text-blue-700 border border-gray-200 hover:border-blue-200 rounded-xl py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-camera text-blue-600"></i> Kamera
                         </button>
-                        <input type="file" accept="image/*" id="optionalFallbackInput" class="hidden">
+                        <label for="incidentGalleryInput" id="incidentGalleryLabel" class="bg-gray-50 hover:bg-blue-50 text-gray-700 hover:text-blue-700 border border-gray-200 hover:border-blue-200 rounded-xl py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                            <i class="fa-regular fa-images text-blue-600"></i> Galeri
+                        </label>
+                        <input type="file" accept="image/*" id="incidentGalleryInput" class="hidden">
                     </div>
-                </div>
 
-                <!-- FORM KETERANGAN / LAPORAN KONDISI -->
-                <div class="mb-4 pt-4 border-t border-gray-100">
-                    <label class="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2">Keterangan / Laporan Kondisi</label>
-                    <textarea id="reportNote" rows="2" placeholder="Ketik kondisi lokasi (Aman / Ada perusakan / dll)..." class="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block p-3 outline-none transition resize-none"></textarea>
+                    <!-- Preview Thumbnail Foto Kejadian (Muncul hanya jika ada foto ditambahkan) -->
+                    <div id="incidentPhotosGrid" class="hidden grid grid-cols-2 gap-2.5"></div>
                 </div>
                 
-                <!-- TOMBOL BATAL & KIRIM -->
-                <div class="flex gap-3 mt-4">
-                    <button type="button" id="cancelPhotoBtn" class="flex-[0.4] bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium rounded-xl text-sm py-3.5 text-center transition">
+                <!-- TOMBOL BATAL & KIRIM LANGSUNG AKTIF -->
+                <div class="flex gap-3 mt-5 pt-2">
+                    <button type="button" id="cancelPhotoBtn" class="flex-[0.38] bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium rounded-xl text-sm py-3.5 text-center transition">
                         Batal
                     </button>
-                    <button type="button" id="submitReportBtn" class="flex-[0.6] bg-green-600 hover:bg-green-700 text-white font-medium rounded-xl text-sm py-3.5 text-center transition shadow-md shadow-green-600/20 opacity-50 cursor-not-allowed flex items-center justify-center gap-2" disabled>
-                        <i class="fa-regular fa-paper-plane"></i> Kirim
+                    <button type="button" id="submitReportBtn" class="flex-[0.62] bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl text-sm py-3.5 text-center transition shadow-md shadow-green-600/20 flex items-center justify-center gap-2 active:scale-[0.98]">
+                        <i class="fa-solid fa-paper-plane"></i> Kirim Cek Point
                     </button>
                 </div>
             </div>
@@ -322,7 +323,7 @@
                     <div class="absolute inset-0 border-4 border-blue-600 rounded-full border-t-transparent animate-spin"></div>
                 </div>
                 <h3 id="loadingTitle" class="text-lg font-bold text-gray-800 mb-1">Menyimpan Data</h3>
-                <p id="loadingText" class="text-xs text-gray-500 text-center">Mengupload foto dan koordinat ke server...</p>
+                <p id="loadingText" class="text-xs text-gray-500 text-center">Mengirim data lokasi ke server...</p>
             </div>
         </div>
     </main>
@@ -351,14 +352,14 @@
         </div>
     </section>
 
-    <!-- IN-APP CAMERA MODAL (HEMAT RAM UNTUK HP LOW-END & ANTI CRASH ANDROID CHROME) -->
+    <!-- IN-APP CAMERA MODAL (HEMAT RAM UNTUK HP LOW-END & KOMPRESI LANGSUNG) -->
     <div id="inAppCameraModal" class="hidden fixed inset-0 bg-black z-[150] flex flex-col justify-between">
         <div class="p-4 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent z-10">
             <button type="button" id="closeInAppCameraBtn" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-full text-sm flex items-center gap-2 backdrop-blur-md">
                 <i class="fa-solid fa-xmark"></i> Tutup
             </button>
             <span id="inAppCameraTitle" class="text-white text-xs font-semibold uppercase tracking-wider bg-black/40 px-3 py-1.5 rounded-full">
-                Foto Bukti Sekitar
+                Foto Kejadian (1/4)
             </span>
             <div class="w-16"></div>
         </div>
@@ -377,7 +378,7 @@
                     <i class="fa-solid fa-camera text-gray-800 text-xl"></i>
                 </div>
             </button>
-            <p class="text-white/70 text-[11px] mt-2">Ketuk tombol putih untuk memotret</p>
+            <p class="text-white/70 text-[11px] mt-2">Ketuk tombol putih untuk memotret (otomatis terkompresi)</p>
         </div>
     </div>
 
@@ -404,10 +405,11 @@
         // URL Google Apps Script Web App
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxBI3ObswtxtzHhbWsqRuDTwlieYrDjn_FHA7mh8i2hO3BUPFWnFcATGd08Zwln6r1s/exec";
 
-        // Pengaturan Kompresi Ultra-Ringan (Aman untuk HP RAM 2GB - 3GB)
-        const IMAGE_MAX_DIMENSION = 768;
-        const IMAGE_JPEG_QUALITY = 0.65;
-        const MAX_OFFLINE_QUEUE = 8;
+        // Pengaturan Kompresi Ultra-Ringan (Sangat ringan untuk HP RAM 2GB - 3GB)
+        const MAX_INCIDENT_PHOTOS = 4; // 1 masuk Foto Bukti Utama + 3 masuk Foto Kejadian 1-3
+        const IMAGE_MAX_DIMENSION = 720;
+        const IMAGE_JPEG_QUALITY = 0.60;
+        const MAX_OFFLINE_QUEUE = 15;
 
         // Referensi Elemen DOM
         const mainAppHeader = document.getElementById('mainAppHeader');
@@ -435,16 +437,12 @@
         const readerPlaceholder = document.getElementById('reader-placeholder');
         
         const scannedLocationDisplay = document.getElementById('scannedLocationDisplay');
-        const photoPreview = document.getElementById('photoPreview');
-        const openMainCameraBtn = document.getElementById('openMainCameraBtn');
-        const retakeMainPhotoBtn = document.getElementById('retakeMainPhotoBtn');
-        const cameraFallbackInput = document.getElementById('cameraFallbackInput');
-
-        const optionalFallbackInput = document.getElementById('optionalFallbackInput');
-        const optionalPhotosContainer = document.getElementById('optionalPhotosContainer');
-        const addOptionalPhotoBtn = document.getElementById('addOptionalPhotoBtn');
-        const optionalGalleryLink = document.getElementById('optionalGalleryLink');
-        const optionalPhotoCount = document.getElementById('optionalPhotoCount');
+        const reportNoteInput = document.getElementById('reportNote');
+        const incidentPhotoCount = document.getElementById('incidentPhotoCount');
+        const photoActionButtons = document.getElementById('photoActionButtons');
+        const openIncidentCameraBtn = document.getElementById('openIncidentCameraBtn');
+        const incidentGalleryInput = document.getElementById('incidentGalleryInput');
+        const incidentPhotosGrid = document.getElementById('incidentPhotosGrid');
         const submitReportBtn = document.getElementById('submitReportBtn');
 
         // Elemen In-App Camera Modal
@@ -458,7 +456,6 @@
         // State Aplikasi
         let html5QrCode = null;
         let activeMediaStream = null;
-        let currentCameraTarget = 'main';
         let isSubmitting = false;
         let isSyncingQueue = false;
 
@@ -467,8 +464,7 @@
         let scanHistory = JSON.parse(localStorage.getItem('ptl_history')) || [];
         let offlineQueue = JSON.parse(localStorage.getItem('ptl_offline_queue')) || [];
         let pendingCheckpointId = null;
-        let compressedImageBase64 = null;
-        let optionalPhotosBase64 = [];
+        let incidentPhotos = []; // Array of { dataUrl: string, sizeKb: number }
 
         // Deteksi jika aplikasi dibuka dari browser internal WhatsApp / Sosmed
         (function checkInAppBrowser() {
@@ -543,6 +539,13 @@
                 .replace(/'/g, "&#039;");
         }
 
+        // Hitung estimasi ukuran file Base64 dalam KB
+        function estimateBase64Kb(dataUrl) {
+            const base64Part = dataUrl.split(',')[1] || dataUrl;
+            const bytes = Math.round((base64Part.length * 3) / 4);
+            return Math.max(1, Math.round(bytes / 1024));
+        }
+
         // Helper Custom Confirmation Modal
         function showCustomConfirm(title, message, onConfirm) {
             const modal = document.getElementById('customConfirmModal');
@@ -597,7 +600,7 @@
             }
         }
 
-        // Fungsi Pancing Izin Kamera & GPS Sekali di Awal Shift
+        // Pancing Izin Kamera & GPS Sekali di Awal Shift
         async function preWarmDevicePermissions() {
             if (navigator.geolocation) {
                 await new Promise(resolve => {
@@ -706,7 +709,7 @@
                 
                 let badgeClass = 'bg-green-100 text-green-600';
                 let iconClass = 'fa-check';
-                let subLabel = item.time;
+                let subLabel = item.photoCount > 0 ? `${item.time} • ${item.photoCount} Foto` : `${item.time} • Scan Barcode`;
 
                 if (item.status === "Menunggu Sinyal") {
                     badgeClass = 'bg-amber-100 text-amber-600';
@@ -744,9 +747,9 @@
             );
         });
 
-        function addLogToHistory(lokasi, status, queueId = null) {
+        function addLogToHistory(lokasi, status, photoCount = 0, queueId = null) {
             const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            scanHistory.unshift({ time, lokasi, status, queueId });
+            scanHistory.unshift({ time, lokasi, status, photoCount, queueId });
             if (scanHistory.length > 30) scanHistory.pop();
             localStorage.setItem('ptl_history', JSON.stringify(scanHistory));
         }
@@ -833,23 +836,86 @@
             playBeep();
             await stopScanning();
             pendingCheckpointId = decodedText;
-            showPhotoForm(decodedText);
+            showCheckpointConfirmForm(decodedText);
         }
 
         // =========================================================================
-        // IN-APP CAMERA ULTRA-HEMAT RAM (AMAN UNTUK HP RAM 2GB - 3GB)
+        // FORM KONFIRMASI CEK POINT & DOKUMENTASI OPSIONAL
         // =========================================================================
-        openMainCameraBtn.addEventListener('click', () => openInAppCamera('main'));
-        retakeMainPhotoBtn.addEventListener('click', () => openInAppCamera('main'));
-        addOptionalPhotoBtn.addEventListener('click', () => {
-            if (optionalPhotosBase64.length >= 3) return;
-            openInAppCamera('optional');
+        document.querySelectorAll('.quick-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const text = btn.getAttribute('data-note');
+                reportNoteInput.value = text;
+            });
+        });
+
+        function showCheckpointConfirmForm(locationId) {
+            switchView('view-photo');
+            scannedLocationDisplay.textContent = locationId;
+
+            incidentPhotos = [];
+            incidentGalleryInput.value = '';
+            renderIncidentPhotos();
+
+            reportNoteInput.value = '';
+            submitReportBtn.disabled = false;
+        }
+
+        document.getElementById('cancelPhotoBtn').addEventListener('click', () => {
+            pendingCheckpointId = null;
+            incidentPhotos = [];
+            renderIncidentPhotos();
+            switchView('view-dashboard');
+        });
+
+        function renderIncidentPhotos() {
+            incidentPhotoCount.textContent = `${incidentPhotos.length}/${MAX_INCIDENT_PHOTOS} Foto`;
+            incidentPhotosGrid.innerHTML = '';
+
+            if (incidentPhotos.length >= MAX_INCIDENT_PHOTOS) {
+                photoActionButtons.classList.add('hidden');
+            } else {
+                photoActionButtons.classList.remove('hidden');
+            }
+
+            if (incidentPhotos.length === 0) {
+                incidentPhotosGrid.classList.add('hidden');
+                return;
+            }
+
+            incidentPhotosGrid.classList.remove('hidden');
+            incidentPhotos.forEach((photoObj, index) => {
+                const card = document.createElement('div');
+                card.className = 'relative aspect-video rounded-xl overflow-hidden border border-gray-200 bg-gray-100 shadow-sm';
+                card.innerHTML = `
+                    <img src="${photoObj.dataUrl}" class="w-full h-full object-cover" alt="Dokumentasi ${index + 1}">
+                    <span class="absolute bottom-1.5 left-1.5 bg-black/70 text-white text-[10px] font-mono px-2 py-0.5 rounded-md backdrop-blur-sm">
+                        #${index + 1} • ${photoObj.sizeKb} KB
+                    </span>
+                    <button type="button" onclick="removeIncidentPhoto(${index})" class="absolute top-1.5 right-1.5 bg-red-600/90 hover:bg-red-700 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs shadow transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                incidentPhotosGrid.appendChild(card);
+            });
+        }
+
+        window.removeIncidentPhoto = function(index) {
+            incidentPhotos.splice(index, 1);
+            renderIncidentPhotos();
+        };
+
+        // =========================================================================
+        // IN-APP CAMERA & KOMPRESI ULTRA-RINGAN (ANTI-CRASH HP MEMORI KECIL)
+        // =========================================================================
+        openIncidentCameraBtn.addEventListener('click', () => {
+            if (incidentPhotos.length >= MAX_INCIDENT_PHOTOS) return;
+            openInAppCamera();
         });
         closeInAppCameraBtn.addEventListener('click', stopInAppCamera);
 
-        async function openInAppCamera(target) {
-            currentCameraTarget = target;
-            inAppCameraTitle.textContent = target === 'main' ? 'Foto Bukti Sekitar' : `Foto Kejadian (${optionalPhotosBase64.length + 1}/3)`;
+        async function openInAppCamera() {
+            inAppCameraTitle.textContent = `Foto Kejadian (${incidentPhotos.length + 1}/${MAX_INCIDENT_PHOTOS})`;
             inAppCameraLoading.classList.remove('hidden');
             inAppCameraModal.classList.remove('hidden');
 
@@ -868,14 +934,10 @@
                 await inAppVideo.play();
                 inAppCameraLoading.classList.add('hidden');
             } catch (err) {
-                console.warn("In-App Camera gagal, mengalihkan ke pemilih file:", err);
+                console.warn("Kamera langsung tidak tersedia, mengalihkan ke galeri:", err);
                 await stopInAppCamera();
-                showToast("Kamera langsung tidak tersedia, membuka galeri...", "error");
-                if (target === 'main') {
-                    cameraFallbackInput.click();
-                } else {
-                    optionalFallbackInput.click();
-                }
+                showToast("Membuka pemilih foto perangkat...", "error");
+                incidentGalleryInput.click();
             }
         }
 
@@ -900,16 +962,14 @@
             if (!activeMediaStream || !inAppVideo.videoWidth) return;
 
             try {
-                const base64 = captureVideoFrameCompressed(inAppVideo, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY);
+                const dataUrl = captureVideoFrameCompressed(inAppVideo, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY);
                 await stopInAppCamera();
 
-                if (currentCameraTarget === 'main') {
-                    applyMainPhoto(base64);
-                } else {
-                    if (optionalPhotosBase64.length < 3) {
-                        optionalPhotosBase64.push(base64);
-                        renderOptionalPhotos();
-                    }
+                if (incidentPhotos.length < MAX_INCIDENT_PHOTOS) {
+                    const sizeKb = estimateBase64Kb(dataUrl);
+                    incidentPhotos.push({ dataUrl, sizeKb });
+                    renderIncidentPhotos();
+                    showToast(`Foto terkompresi (${sizeKb} KB)`, "success");
                 }
             } catch (err) {
                 await stopInAppCamera();
@@ -940,110 +1000,65 @@
             ctx.drawImage(videoEl, 0, 0, width, height);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
 
+            // Segera bersihkan memori canvas
             ctx.clearRect(0, 0, width, height);
             canvas.width = 0;
             canvas.height = 0;
             return dataUrl;
         }
 
-        function applyMainPhoto(base64) {
-            compressedImageBase64 = base64;
-            photoPreview.src = base64;
-            photoPreview.classList.remove('hidden');
-            openMainCameraBtn.classList.add('hidden');
-            retakeMainPhotoBtn.classList.remove('hidden');
-
-            submitReportBtn.disabled = false;
-            submitReportBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        }
-
-        // =========================================================================
-        // FORM FOTO & FALLBACK GALERI HEMAT MEMORI
-        // =========================================================================
-        function showPhotoForm(locationId) {
-            switchView('view-photo');
-            scannedLocationDisplay.textContent = locationId;
-
-            cameraFallbackInput.value = '';
-            photoPreview.src = '';
-            photoPreview.classList.add('hidden');
-            openMainCameraBtn.classList.remove('hidden');
-            retakeMainPhotoBtn.classList.add('hidden');
-            compressedImageBase64 = null;
-
-            optionalPhotosBase64 = [];
-            optionalFallbackInput.value = '';
-            renderOptionalPhotos();
-            
-            document.getElementById('reportNote').value = ''; 
-            
-            submitReportBtn.disabled = true;
-            submitReportBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        }
-
-        document.getElementById('cancelPhotoBtn').addEventListener('click', () => {
-            pendingCheckpointId = null;
-            compressedImageBase64 = null;
-            optionalPhotosBase64 = [];
-            photoPreview.src = '';
-            switchView('view-dashboard');
-        });
-
-        cameraFallbackInput.addEventListener('change', function(e) {
+        // Pilih foto dari galeri dengan hardware downscale decoding (hemat RAM ekstrem)
+        incidentGalleryInput.addEventListener('change', async function(e) {
             const file = e.target.files[0];
             if (!file) return;
-            compressImageMemorySafe(file, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY)
-                .then(base64 => {
-                    applyMainPhoto(base64);
-                    e.target.value = '';
-                })
-                .catch(() => showToast("Gagal memproses gambar utama", "error"));
+
+            try {
+                const dataUrl = await compressImageUltraLight(file, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY);
+                if (incidentPhotos.length < MAX_INCIDENT_PHOTOS) {
+                    const sizeKb = estimateBase64Kb(dataUrl);
+                    incidentPhotos.push({ dataUrl, sizeKb });
+                    renderIncidentPhotos();
+                    showToast(`Foto terkompresi (${sizeKb} KB)`, "success");
+                }
+            } catch (err) {
+                showToast("Gagal memproses gambar dari galeri", "error");
+            } finally {
+                e.target.value = '';
+            }
         });
 
-        function renderOptionalPhotos() {
-            document.querySelectorAll('.opt-photo-thumb').forEach(el => el.remove());
-            optionalPhotoCount.textContent = `${optionalPhotosBase64.length}/3`;
-            
-            if (optionalPhotosBase64.length >= 3) {
-                addOptionalPhotoBtn.classList.add('hidden');
-                optionalGalleryLink.classList.add('hidden');
-            } else {
-                addOptionalPhotoBtn.classList.remove('hidden');
-                optionalGalleryLink.classList.remove('hidden');
+        async function compressImageUltraLight(file, maxWidth, maxHeight, quality) {
+            // Tahap 1: Gunakan createImageBitmap dengan resizeWidth (mendekode foto langsung dalam ukuran kecil di memori native)
+            if (typeof createImageBitmap === 'function') {
+                try {
+                    const bitmap = await createImageBitmap(file, {
+                        resizeWidth: maxWidth,
+                        resizeQuality: 'medium'
+                    });
+                    let width = bitmap.width;
+                    let height = bitmap.height;
+                    if (height > maxHeight) {
+                        width = Math.round(width * (maxHeight / height));
+                        height = maxHeight;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(bitmap, 0, 0, width, height);
+                    bitmap.close();
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    ctx.clearRect(0, 0, width, height);
+                    canvas.width = 0;
+                    canvas.height = 0;
+                    return dataUrl;
+                } catch (bitmapErr) {
+                    // Lanjut ke fallback Image + ObjectURL jika browser lama tidak mendukung opsi resizeWidth
+                }
             }
 
-            optionalPhotosBase64.forEach((base64, index) => {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'opt-photo-thumb shrink-0 relative w-20 h-20 rounded-xl overflow-hidden shadow-sm border border-gray-200 group';
-                wrapper.innerHTML = `
-                    <img src="${base64}" class="w-full h-full object-cover" alt="Foto Kejadian ${index + 1}">
-                    <button type="button" onclick="removeOptionalPhoto(${index})" class="absolute top-1 right-1 bg-red-500/90 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] hover:bg-red-600 transition shadow-sm z-10">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>`;
-                optionalPhotosContainer.insertBefore(wrapper, addOptionalPhotoBtn);
-            });
-        }
-
-        window.removeOptionalPhoto = function(index) {
-            optionalPhotosBase64.splice(index, 1);
-            renderOptionalPhotos();
-        };
-
-        optionalFallbackInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            compressImageMemorySafe(file, IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, IMAGE_JPEG_QUALITY)
-                .then(base64 => {
-                    if (optionalPhotosBase64.length < 3) {
-                        optionalPhotosBase64.push(base64);
-                        renderOptionalPhotos();
-                    }
-                    e.target.value = '';
-                })
-                .catch(() => showToast("Gagal memproses gambar kejadian", "error"));
-        });
-
-        function compressImageMemorySafe(file, maxWidth, maxHeight, quality) {
+            // Tahap 2: Fallback aman untuk browser lawas
             return new Promise((resolve, reject) => {
                 const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
@@ -1095,7 +1110,7 @@
         }
 
         // =========================================================================
-        // PENGIRIMAN LAPORAN + SISTEM ANTREAN OFFLINE OTOMATIS (ANTI-BLANK SPOT)
+        // PENGIRIMAN LAPORAN + ANTREAN OFFLINE OTOMATIS
         // =========================================================================
         async function postPayloadToServer(payload, timeoutMs = 30000) {
             const controller = new AbortController();
@@ -1154,7 +1169,7 @@
                     markHistoryQueueSuccess(currentItem.id);
                     syncedCount++;
                 } catch (err) {
-                    break; // Berhenti jika sinyal kembali terputus
+                    break;
                 }
             }
 
@@ -1172,7 +1187,7 @@
         }
 
         submitReportBtn.addEventListener('click', async () => {
-            if (isSubmitting || !pendingCheckpointId || !compressedImageBase64) return;
+            if (isSubmitting || !pendingCheckpointId) return;
             isSubmitting = true;
             submitReportBtn.disabled = true;
 
@@ -1191,7 +1206,13 @@
                 return;
             }
 
-            const noteValue = document.getElementById('reportNote').value.trim();
+            const noteValue = reportNoteInput.value.trim();
+            const photoCount = incidentPhotos.length;
+
+            // Foto ke-1 masuk ke kolom Foto Bukti Utama, Foto ke-2 s.d. ke-4 masuk ke Foto Kejadian 1-3
+            const mainPhotoData = photoCount > 0 ? incidentPhotos[0].dataUrl : "";
+            const extraPhotosData = photoCount > 1 ? incidentPhotos.slice(1).map(p => p.dataUrl) : [];
+
             const payload = {
                 petugas: currentOfficerName,
                 shift: currentShift,
@@ -1199,47 +1220,44 @@
                 lat: position.coords.latitude,
                 lng: position.coords.longitude,
                 keterangan: noteValue || "Aman (Tanpa Catatan)",
-                fotoBase64: compressedImageBase64,
-                fotoTambahan: optionalPhotosBase64
+                fotoBase64: mainPhotoData,
+                fotoTambahan: extraPhotosData
             };
 
             loadingTitle.textContent = "Menyimpan Data";
-            loadingText.textContent = "Mengupload foto dan koordinat ke server...";
+            loadingText.textContent = photoCount > 0
+                ? `Mengirim laporan beserta ${photoCount} foto terkompresi...`
+                : "Mengirim data cek point ke server...";
 
             try {
                 await postPayloadToServer(payload, 30000);
 
-                addLogToHistory(pendingCheckpointId, "Berhasil");
+                addLogToHistory(pendingCheckpointId, "Berhasil", photoCount);
                 showToast("Check point terkirim!", "success");
 
                 pendingCheckpointId = null;
-                compressedImageBase64 = null;
-                optionalPhotosBase64 = [];
-                photoPreview.src = '';
+                incidentPhotos = [];
 
                 loadingOverlay.classList.add('hidden');
                 isSubmitting = false;
                 switchView('view-dashboard');
 
             } catch (error) {
-                // Jika gagal karena jaringan terputus/timeout, simpan otomatis ke Antrean Offline
                 const isNetworkIssue = !navigator.onLine || error.name === "AbortError" || error.message === "Failed to fetch";
                 const savedQueueId = isNetworkIssue ? saveReportToOfflineQueue(payload) : false;
 
                 if (savedQueueId) {
-                    addLogToHistory(pendingCheckpointId, "Menunggu Sinyal", savedQueueId);
+                    addLogToHistory(pendingCheckpointId, "Menunggu Sinyal", photoCount, savedQueueId);
                     showToast("Sinyal lemah! Laporan disimpan & otomatis terkirim saat sinyal kembali.", "success");
 
                     pendingCheckpointId = null;
-                    compressedImageBase64 = null;
-                    optionalPhotosBase64 = [];
-                    photoPreview.src = '';
+                    incidentPhotos = [];
 
                     loadingOverlay.classList.add('hidden');
                     isSubmitting = false;
                     switchView('view-dashboard');
                 } else {
-                    addLogToHistory(pendingCheckpointId, "Gagal");
+                    addLogToHistory(pendingCheckpointId, "Gagal", photoCount);
                     showToast(error.message || "Gagal mengirim laporan, silakan coba lagi.", "error");
                     loadingOverlay.classList.add('hidden');
                     submitReportBtn.disabled = false;
@@ -1286,7 +1304,7 @@
             }, 3500);
         }
 
-        // Pengaman saat layar HP dikunci atau pindah aplikasi (mencegah kamera hang/beku)
+        // Pengaman saat layar HP dikunci atau pindah aplikasi
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
                 stopInAppCamera();
